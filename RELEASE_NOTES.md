@@ -1,3 +1,27 @@
+## Arsa 3.4.0
+
+### Yeni / New
+- **Arsayı koduyla silme:** `/arsa sil <kod> onayla` · `/plot delete <number> confirm`. Arsanın içinde durmak gerekmez, konsoldan da çalışır. Kod `23` veya `#23` yazılabilir.
+  **Delete a plot by number** from anywhere, including the console.
+- `/arsa sil <kod>` (onaysız) önce arsanın sahibini, dünyasını, orta koordinatını ve üye sayısını gösterir; yanlış arsayı silmemen için onay ister.
+  Without `confirm`, the plot's owner, world, center and member count are shown first.
+- Tab tamamlama mevcut arsa kodlarını önerir. / Tab completion suggests existing plot numbers.
+
+### Güvenlik / Safety
+- Argüman sırası fark etmez (`sil 23 onayla` = `sil onayla 23`). Eskiden `sil onayla 23` yazınca bulunduğun arsa silinebilirdi; artık her zaman yazdığın kod silinir.
+  Argument order no longer matters; the typed number is always the one deleted.
+- Geçersiz, bulunamayan veya birden fazla farklı kod yazılırsa hiçbir şey silinmez, açıklayıcı hata verilir.
+  Invalid, missing or conflicting numbers delete nothing.
+- `/arsa sil onayla` (kodsuz, bulunduğun arsa) eskisi gibi çalışır.
+
+- **Dil dosyaları artık kendini günceller.** `lang/tr.yml` ve `lang/en.yml` içine `dil-surumu` eklendi. Eklenti güncellemesinde metinler değişmişse eski dosya `lang/tr.yml.yedek-<eski>` olarak saklanır, yenisi yazılır; böylece yardım menüsünde eski komut kullanımları kalmaz. Kendi düzenlemelerin yedek dosyada durur.
+  **Language files now update themselves**: when texts change, the old file is backed up and a fresh one is written.
+
+### Yükseltme / Upgrade
+`Arsa-3.4.0.jar` koy, yeniden başlat. Arsa verileri aynen kalır. İlk açılışta dil dosyaları yedeklenip güncellenir (konsolda yazar).
+
+---
+
 ## Arsa 3.3.0
 
 ### Düzeltmeler / Fixes

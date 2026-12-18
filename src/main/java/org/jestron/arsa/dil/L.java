@@ -34,15 +34,34 @@ public final class L {
         for (Dil d : Dil.values()) {
             String yol = "lang/" + d.kod() + ".yml";
             File dosya = new File(plugin.getDataFolder(), yol);
-            if (!dosya.exists()) plugin.saveResource(yol, false);
-            YamlConfiguration y = YamlConfiguration.loadConfiguration(dosya);
+            YamlConfiguration varsayilan = null;
             try (InputStream in = plugin.getResource(yol)) {
                 if (in != null) {
-                    y.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)));
+                    varsayilan = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
                 }
             } catch (Exception e) {
                 plugin.getLogger().log(Level.WARNING, yol + " varsayılanları okunamadı.", e);
             }
+            if (!dosya.exists()) {
+                plugin.saveResource(yol, false);
+            } else if (varsayilan != null) {
+                // Eklenti güncellemesinde metinler değiştiyse eski dosya yedeklenip yenisi yazılır
+                int eski = YamlConfiguration.loadConfiguration(dosya).getInt("dil-surumu", 0);
+                int yeni = varsayilan.getInt("dil-surumu", 0);
+                if (eski < yeni) {
+                    File yedek = new File(klasor, d.kod() + ".yml.yedek-" + eski);
+                    if (yedek.exists()) yedek.delete();
+                    if (dosya.renameTo(yedek)) {
+                        plugin.saveResource(yol, true);
+                        plugin.getLogger().info(yol + " güncellendi (sürüm " + eski + " -> " + yeni
+                                + "). Eski dosya: lang/" + yedek.getName());
+                    } else {
+                        plugin.getLogger().warning(yol + " yedeklenemedi; eski metinler kullanılmaya devam ediyor.");
+                    }
+                }
+            }
+            YamlConfiguration y = YamlConfiguration.loadConfiguration(dosya);
+            if (varsayilan != null) y.setDefaults(varsayilan);
             DOSYALAR.put(d, y);
         }
     }

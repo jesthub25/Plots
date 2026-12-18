@@ -131,6 +131,7 @@ public final class ArsaKomut implements TabExecutor {
         if (alt == Alt.LISTE && !(s instanceof Player)) { listeSohbet(s, a); return true; }
         if (alt == Alt.YENILE) { yenile(s); return true; }
         if (alt == Alt.SIRALA) { sirala(s, a, dil); return true; }
+        if (alt == Alt.SIL) { sil(s, a, dil); return true; }
         if (alt == Alt.YARDIM) { yardim(s, dil); return true; }
 
         if (!(s instanceof Player p)) {
@@ -150,7 +151,6 @@ public final class ArsaKomut implements TabExecutor {
             case ZIYARETCI: ziyaretci(p, a); break;
             case IZINLER: izinler(p, dil); break;
             case OLUSTUR: olustur(p, a); break;
-            case SIL: sil(p, a, dil); break;
             case LISTE: liste(p); break;
             case BYPASS: bypass(p); break;
             case SABLON: sablon(p); break;
@@ -445,31 +445,81 @@ public final class ArsaKomut implements TabExecutor {
                 arsa.id(), arsa.genislikX() + "x" + arsa.genislikZ() + "x" + arsa.yukseklik());
     }
 
-    private void sil(Player p, String[] a, Dil dil) {
-        Arsa arsa = plugin.arsalar().bul(p.getLocation());
-        if (arsa == null) {
-            Mesaj.hata(p, "komut.sil.arsada-degil");
+    /**
+     * /arsa sil                      → (arsadaysan) o arsa için uyarı + onay komutu
+     * /arsa sil onayla               → bulunduğun arsayı sil (eski kullanım)
+     * /arsa sil <kod>                → kodu verilen arsa için uyarı + onay komutu (arsada durmak gerekmez)
+     * /arsa sil <kod> onayla         → kodu verilen arsayı sil
+     * Kod "23" veya "#23" yazılabilir. Konsoldan da çalışır (konsolda kod zorunlu).
+     */
+    private void sil(CommandSender s, String[] a, Dil dil) {
+        Player p = s instanceof Player pl ? pl : null;
+        // Argümanlar sırası fark etmez: "sil 23 onayla" = "sil onayla 23". Tanınmayan veya
+        // birden fazla kod varsa hiçbir şey silinmez (yanlış arsayı silme riski yok).
+        Integer kod = null;
+        boolean onay = false;
+        for (int i = 1; i < a.length; i++) {
+            if (onayMi(a[i])) { onay = true; continue; }
+            Integer c = idCoz(a[i]);
+            if (c == null || (kod != null && !kod.equals(c))) {
+                Mesaj.hata(s, "komut.sil.gecersiz-kod", a[i]);
+                Mesaj.satir(s, "komut.sil.kullanim", dil.komut());
+                return;
+            }
+            kod = c;
+        }
+
+        Arsa arsa;
+        if (kod != null) {
+            arsa = plugin.arsalar().getir(kod);
+            if (arsa == null) {
+                Mesaj.hata(s, "komut.sil.bulunamadi", kod);
+                return;
+            }
+        } else {
+            arsa = p == null ? null : plugin.arsalar().bul(p.getLocation());
+            if (arsa == null) {
+                Mesaj.hata(s, p == null ? "komut.sil.kod-gerekli" : "komut.sil.arsada-degil");
+                Mesaj.satir(s, "komut.sil.kullanim", dil.komut());
+                return;
+            }
+        }
+
+        if (!onay) {
+            if (arsa.sahibiVar()) Mesaj.gonder(s, "komut.sil.uyari-sahipli", arsa.id(), OyuncuBul.isim(arsa.sahip()));
+            else Mesaj.gonder(s, "komut.sil.uyari", arsa.id());
+            Mesaj.satir(s, "komut.sil.konum", arsa.dunya(),
+                    (arsa.minX() + arsa.maxX()) / 2, arsa.minY(), (arsa.minZ() + arsa.maxZ()) / 2,
+                    arsa.uyeler().size());
+            Mesaj.satir(s, "komut.sil.onayla-kod", dil.komut(), arsa.id());
             return;
         }
-        if (a.length < 2 || !onayMi(a[1])) {
-            if (arsa.sahibiVar()) Mesaj.gonder(p, "komut.sil.uyari-sahipli", arsa.id(), OyuncuBul.isim(arsa.sahip()));
-            else Mesaj.gonder(p, "komut.sil.uyari", arsa.id());
-            Mesaj.satir(p, "komut.sil.onayla", dil.komut());
-            return;
-        }
+
+        int id = arsa.id();
         UUID eskiSahip = arsa.sahip();
-        plugin.arsalar().sil(arsa);
-        File sablon = plugin.kira().sablonDosyasi(arsa);
-        if (sablon.exists() && !sablon.delete()) {
-            plugin.getLogger().warning("Sablon dosyasi silinemedi: " + sablon.getName());
+        if (!plugin.arsalar().sil(arsa)) {
+            Mesaj.hata(s, "komut.sil.bulunamadi", id);
+            return;
         }
+        plugin.kira().sablonuSil(arsa);
         plugin.depo().kaydetPlanla();
-        Mesaj.basari(p, "komut.sil.basari", arsa.id());
-        Mesaj.bilgi(p, "komut.sil.numara-bos", plugin.arsalar().bosId());
+        Mesaj.basari(s, "komut.sil.basari", id);
+        Mesaj.bilgi(s, "komut.sil.numara-bos", plugin.arsalar().bosId());
+        if (p == null) plugin.getLogger().info("Arsa #" + id + " konsoldan silindi.");
         if (eskiSahip != null) {
             Player sahip = Bukkit.getPlayer(eskiSahip);
-            if (sahip != null && !sahip.equals(p)) Mesaj.hata(sahip, "komut.sil.bildirim", arsa.id());
+            if (sahip != null && !sahip.equals(s)) Mesaj.hata(sahip, "komut.sil.bildirim", id);
         }
+    }
+
+    /** "23" veya "#23" → 23; geçersizse null. */
+    private static Integer idCoz(String g) {
+        String t = g.trim();
+        if (t.startsWith("#")) t = t.substring(1);
+        if (t.isEmpty() || t.length() > 9) return null;
+        for (int i = 0; i < t.length(); i++) if (!Character.isDigit(t.charAt(i))) return null;
+        int id = Integer.parseInt(t);
+        return id > 0 ? id : null;
     }
 
     private void liste(Player p) {
@@ -599,8 +649,23 @@ public final class ArsaKomut implements TabExecutor {
                 if (a.length == 2) return eslesen(a[1], dil == Dil.EN ? Arrays.asList("add", "remove") : Arrays.asList("arttır", "azalt"));
                 if (a.length == 3) return eslesen(a[2], Arrays.asList("1d", "3d", "1w", "2w", "12h"));
                 break;
-            case TERKET:
             case SIL:
+                if (a.length == 2) {
+                    List<String> l = new ArrayList<>();
+                    l.add(dil == Dil.EN ? "confirm" : "onayla");
+                    for (Arsa ar : plugin.arsalar().tumu()) l.add(String.valueOf(ar.id()));
+                    return eslesen(a[1], l);
+                }
+                if (a.length == 3 && idCoz(a[1]) != null) {
+                    return eslesen(a[2], Collections.singletonList(dil == Dil.EN ? "confirm" : "onayla"));
+                }
+                if (a.length == 3 && onayMi(a[1])) {
+                    List<String> l = new ArrayList<>();
+                    for (Arsa ar : plugin.arsalar().tumu()) l.add(String.valueOf(ar.id()));
+                    return eslesen(a[2], l);
+                }
+                break;
+            case TERKET:
             case SIRALA:
                 if (a.length == 2) return eslesen(a[1], Collections.singletonList(dil == Dil.EN ? "confirm" : "onayla"));
                 break;

@@ -1,3 +1,6 @@
+# Language file version. When an update changes it, the old file is backed up
+# (lang/en.yml.backup-<old>) and a fresh file is written.
+dil-surumu: 340
 # Arsa - English language file (/plot)
 # Uses & color codes and {0}, {1}... placeholders.
 # Missing keys fall back to the defaults inside the jar. After editing: /plot reload
@@ -209,10 +212,15 @@ komut:
     basari: 'Plot &f#{0} &awas created &8({1})'
     basari-sablon: 'Plot &f#{0} &awas created &8({1}) &7• template saved'
   sil:
-    arsada-degil: 'You must stand inside the plot you want to delete.'
+    arsada-degil: 'You are not inside a plot. Enter the plot number.'
+    kod-gerekli: 'A plot number is required to delete from the console.'
+    kullanim: '&7Usage: &f/{0} delete <plot number> confirm &8(e.g. /{0} delete 23 confirm)'
+    gecersiz-kod: '&f{0} &cis not a valid plot number.'
+    bulunamadi: 'Plot &f#{0} &cdoes not exist. To see plot numbers: &f/plot list'
+    konum: '&7  Location: &f{0} &8({1}, {2}, {3}) &8• &f{4} &7members'
     uyari-sahipli: '&e⚠ Plot &f#{0} &e(owner: &f{1}&e) will be permanently deleted.'
     uyari: '&e⚠ Plot &f#{0} &ewill be permanently deleted.'
-    onayla: '&7  To confirm: &f/{0} delete confirm'
+    onayla-kod: '&7  To confirm: &f/{0} delete {1} confirm'
     basari: 'Plot &f#{0} &awas deleted.'
     bildirim: 'Your plot &f#{0} &cwas deleted by staff.'
     numara-bos: 'The next plot you create will get number &f#{0}&7.'
@@ -255,7 +263,7 @@ yardim:
     - '&8Türkçe: &7/arsa yardim'
   admin:
     - '&c/plot create [x1 y1 z1 x2 y2 z2] &8» &7Create a plot (empty = WorldEdit selection)'
-    - '&c/plot delete confirm &8» &7Delete the plot you are in'
+    - '&c/plot delete <number> confirm &8» &7Delete a plot by number (no need to stand in it)'
     - '&c/plot list &8» &7All plots (GUI)'
     - '&c/plot template &8» &7Save the reset template of the plot'
     - '&c/plot bypass &8» &7Toggle protection bypass'

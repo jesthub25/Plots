@@ -33,7 +33,7 @@ Taban sürüm **Minecraft 1.20.1**, üst sürümlerde (1.20.x, 1.21.x) de çalı
 | `yetkial <oyuncu> [izin\|hepsi]` | `untrust <player> [permission\|all]` |
 | `ziyaretci [izin\|hepsi] [aç\|kapat]` | `visitor [permission\|all] [on\|off]` |
 | `izinler` / `yardim` | `perms` / `help` |
-| `olustur` / `sil onayla` / `liste` | `create` / `delete confirm` / `list` |
+| `olustur` / `sil <kod> onayla` / `liste` | `create` / `delete <number> confirm` / `list` |
 | `sablon` / `bypass` / `yenile` | `template` / `bypass` / `reload` |
 | `sirala onayla` | `renumber confirm` |
 
@@ -67,7 +67,9 @@ Arsanın içinde değilsen ve tek bir arsan varsa `gui`, `sure`, `yetkiver`, `ye
 |---|---|
 | `/arsa olustur` | WorldEdit seçiminden arsa oluştur |
 | `/arsa olustur <x1> <y1> <z1> <x2> <y2> <z2>` | Koordinatla oluştur (`~` desteklenir) |
-| `/arsa sil onayla` | Bulunduğun arsayı sil (numarası boşa çıkar, bir sonraki oluşturulan arsa onu alır) |
+| `/arsa sil <kod>` | Kodu verilen arsanın bilgisini (sahip, konum, üye sayısı) göster ve onay iste |
+| `/arsa sil <kod> onayla` | Kodu verilen arsayı sil; arsada durmak gerekmez, konsoldan da çalışır (`23` veya `#23`) |
+| `/arsa sil onayla` | Bulunduğun arsayı sil |
 | `/arsa liste` | Tüm arsalar: 54 slotluk sayfalı GUI (konsolda sohbet listesi) |
 | `/arsa sablon` | Arsanın şu anki halini sıfırlama şablonu olarak kaydet |
 | `/arsa bypass` | Koruma atlatmayı aç/kapat |

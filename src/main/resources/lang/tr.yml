@@ -1,3 +1,6 @@
+# Dil dosyası sürümü. Eklenti güncellenip bu sayı değişince eski dosya yedeklenir
+# (lang/tr.yml.yedek-<eski>) ve yenisi yazılır.
+dil-surumu: 340
 # Arsa - Türkçe dil dosyası (/arsa)
 # & renk kodları ve {0}, {1}... yer tutucuları kullanılır.
 # Eksik anahtarlar jar içindeki varsayılandan alınır. Değişiklikten sonra: /arsa yenile
@@ -209,10 +212,15 @@ komut:
     basari: '&f#{0} &anumaralı arsa oluşturuldu &8({1})'
     basari-sablon: '&f#{0} &anumaralı arsa oluşturuldu &8({1}) &7• şablon kaydedildi'
   sil:
-    arsada-degil: 'Silinecek arsanın içinde durmalısın.'
+    arsada-degil: 'Bir arsanın içinde değilsin. Arsa kodunu yaz.'
+    kod-gerekli: 'Konsoldan silmek için arsa kodu gerekli.'
+    kullanim: '&7Kullanım: &f/{0} sil <arsa kodu> onayla &8(ör: /{0} sil 23 onayla)'
+    gecersiz-kod: '&f{0} &cgeçerli bir arsa kodu değil.'
+    bulunamadi: '&f#{0} &cnumaralı arsa bulunamadı. Kodları görmek için: &f/arsa liste'
+    konum: '&7  Konum: &f{0} &8({1}, {2}, {3}) &8• &f{4} &7üye'
     uyari-sahipli: '&e⚠ &f#{0} &earsası (sahibi: &f{1}&e) kalıcı olarak silinecek.'
     uyari: '&e⚠ &f#{0} &earsası kalıcı olarak silinecek.'
-    onayla: '&7  Onaylamak için: &f/{0} sil onayla'
+    onayla-kod: '&7  Onaylamak için: &f/{0} sil {1} onayla'
     basari: '&f#{0} &anumaralı arsa silindi.'
     bildirim: '&f#{0} &cnumaralı arsan bir yetkili tarafından silindi.'
     numara-bos: 'Bir sonraki oluşturulan arsa &f#{0} &7numarasını alacak.'
@@ -255,7 +263,7 @@ yardim:
     - '&8English: &7/plot help'
   admin:
     - '&c/arsa olustur [x1 y1 z1 x2 y2 z2] &8» &7Arsa oluştur (boş = WorldEdit seçimi)'
-    - '&c/arsa sil onayla &8» &7Bulunduğun arsayı sil'
+    - '&c/arsa sil <kod> onayla &8» &7Kodu verilen arsayı sil (arsada durmak gerekmez)'
     - '&c/arsa liste &8» &7Tüm arsalar (GUI)'
     - '&c/arsa sablon &8» &7Arsanın sıfırlama şablonunu kaydet'
     - '&c/arsa bypass &8» &7Koruma atlatmayı aç/kapat'
