@@ -72,7 +72,8 @@ public final class ArsaPlugin extends JavaPlugin implements Listener {
         }
         if (eklentiVar(pm, "WorldEdit") || eklentiVar(pm, "FastAsyncWorldEdit")) {
             worldEdit = new WorldEditKopru(getLogger());
-            getLogger().info("WorldEdit bulundu: seçimden arsa oluşturma ve şablon sıfırlama aktif.");
+            getLogger().info((eklentiVar(pm, "FastAsyncWorldEdit") ? "FastAsyncWorldEdit (FAWE)" : "WorldEdit")
+                    + " bulundu: seçimden arsa oluşturma, wand seçimi ve şablon sıfırlama aktif.");
         } else {
             getLogger().warning("WorldEdit bulunamadı: şablon/sıfırlama ve seçimden oluşturma devre dışı.");
         }
@@ -81,7 +82,7 @@ public final class ArsaPlugin extends JavaPlugin implements Listener {
         kira = new KiraServisi(this, ekonomi);
         sohbet = new SohbetGirdisi(this);
 
-        pm.registerEvents(new KorumaListener(arsalar, yetki), this);
+        pm.registerEvents(new KorumaListener(arsalar, yetki, worldEdit), this);
         pm.registerEvents(new CevreListener(arsalar, yetki, () -> ayarlar), this);
         pm.registerEvents(new MenuListener(this), this);
         pm.registerEvents(sohbet, this);

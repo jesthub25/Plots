@@ -70,7 +70,7 @@ public final class VeriDeposu {
             if (eskiVeriVarMi()) {
                 eskiVeriyiTasi();
             } else {
-                arsalar.yukle(new ArrayList<>(), 1);
+                arsalar.yukle(new ArrayList<>());
             }
             return;
         }
@@ -88,7 +88,7 @@ public final class VeriDeposu {
                 }
             }
         }
-        arsalar.yukle(liste, y.getInt("sonraki-id", 1));
+        arsalar.yukle(liste);
         plugin.getLogger().info(liste.size() + " arsa yüklendi.");
     }
 
@@ -195,7 +195,6 @@ public final class VeriDeposu {
         YamlConfiguration y = new YamlConfiguration();
         y.options().setHeader(List.of("Arsa veri dosyasi. Sunucu acikken elle duzenlemeyin."));
         y.set("surum", SURUM);
-        y.set("sonraki-id", arsalar.sonrakiId());
         for (Arsa a : arsalar.tumu()) {
             String k = "arsalar." + a.id() + ".";
             y.set(k + "dunya", a.dunya());
@@ -299,7 +298,7 @@ public final class VeriDeposu {
                 plugin.getLogger().log(Level.WARNING, "Eski arsa kaydı taşınamadı, atlandı: " + m, ex);
             }
         }
-        arsalar.yukle(liste, id);
+        arsalar.yukle(liste);
 
         // Eski dosyaları yedekle, yeni (yorumlu) config.yml oluştur
         try {

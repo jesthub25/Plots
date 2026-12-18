@@ -35,6 +35,7 @@ Taban sürüm **Minecraft 1.20.1**, üst sürümlerde (1.20.x, 1.21.x) de çalı
 | `izinler` / `yardim` | `perms` / `help` |
 | `olustur` / `sil onayla` / `liste` | `create` / `delete confirm` / `list` |
 | `sablon` / `bypass` / `yenile` | `template` / `bypass` / `reload` |
+| `sirala onayla` | `renumber confirm` |
 
 Rütbe anahtarları: `uye, guvenilir, yetkili, mod` / `member, trusted, officer, mod`
 İzin anahtarları: `blokkoy, blokkir, sandik, kapi, mekanizma, etkilesim, esyakullan, varlik, itemtopla, itemat, davet` /
@@ -66,11 +67,16 @@ Arsanın içinde değilsen ve tek bir arsan varsa `gui`, `sure`, `yetkiver`, `ye
 |---|---|
 | `/arsa olustur` | WorldEdit seçiminden arsa oluştur |
 | `/arsa olustur <x1> <y1> <z1> <x2> <y2> <z2>` | Koordinatla oluştur (`~` desteklenir) |
-| `/arsa sil onayla` | Bulunduğun arsayı sil |
+| `/arsa sil onayla` | Bulunduğun arsayı sil (numarası boşa çıkar, bir sonraki oluşturulan arsa onu alır) |
 | `/arsa liste` | Tüm arsalar: 54 slotluk sayfalı GUI (konsolda sohbet listesi) |
 | `/arsa sablon` | Arsanın şu anki halini sıfırlama şablonu olarak kaydet |
 | `/arsa bypass` | Koruma atlatmayı aç/kapat |
+| `/arsa sirala onayla` | Arsa numaralarındaki boşlukları kapat (1, 2, 5 → 1, 2, 3); sıra korunur, şablonlar taşınır |
 | `/arsa yenile` | `config.yml` yeniden yükle |
+
+> **Arsa numaraları:** Yeni arsa her zaman kullanılmayan **en küçük** numarayı alır. #23 silinirse bir sonraki arsa yine #23 olur, #24'e atlamaz. Önceden oluşmuş boşlukları kapatmak için `/arsa sirala onayla`.
+
+> **WorldEdit / FAWE:** İkisi de desteklenir. Seçim çubuğu (varsayılan tahta balta veya `//wand` ile bağlanan araç) arsaların içinde de pos1/pos2 seçer; `worldedit.selection.pos` yetkisi olmayanlar için tahta balta normal eşya sayılır ve korumaya takılır.
 
 > **OP'ler korumayı otomatik atlatmaz.** Atlatma sadece `/arsa bypass` ile açıkken geçerlidir; böylece OP hesabıyla test ederken de korumayı görürsün.
 
@@ -110,7 +116,7 @@ Rütbe varsayılanları `config.yml → rutbe-izinleri` ile değiştirilebilir.
 | `arsa.kiralama.kirala` / `.terket` / `.sure` | herkes |
 | `arsa.gui` | herkes |
 | `arsa.admin` (tümü) | op |
-| `arsa.admin.olustur` / `.sil` / `.liste` / `.sablon` / `.yenile` | op |
+| `arsa.admin.olustur` / `.sil` / `.liste` / `.sablon` / `.sirala` / `.yenile` | op |
 | `arsa.admin.bypass` | op (yine de `/arsa bypass` ile açılmalı) |
 | `arsa.admin.yonet` | op — her arsanın panelini sahibi gibi kullanma |
 

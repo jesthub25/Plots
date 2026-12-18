@@ -215,6 +215,7 @@ komut:
     onayla: '&7  To confirm: &f/{0} delete confirm'
     basari: 'Plot &f#{0} &awas deleted.'
     bildirim: 'Your plot &f#{0} &cwas deleted by staff.'
+    numara-bos: 'The next plot you create will get number &f#{0}&7.'
   liste:
     bos: 'There are no plots.'
     gecersiz-sayfa: 'Invalid page number.'
@@ -229,6 +230,13 @@ komut:
     arsada-degil: 'You must stand inside the plot whose template you want to save.'
     basari: 'The current state of plot &f#{0} &awas saved as its reset template.'
     hata: 'The template could not be saved, check the console.'
+  sirala:
+    zaten: 'Plot numbers have no gaps (&f1 - {0}&7). Nothing to renumber.'
+    uyari: '&e⚠ &f{0} &eplots will be renumbered from 1 without gaps. Order is kept, templates are moved.'
+    onayla: '&7  To confirm: &f/{0} renumber confirm'
+    basari: '&f{0} &aplot numbers changed. All &f{1} &aplots are now numbered without gaps.'
+    satir: '&7  #{0} &8→ &f#{1}'
+    fazlasi: '&8  ...and {0} more'
   yenile:
     basari: 'config.yml and language files reloaded.'
 yardim:
@@ -251,6 +259,7 @@ yardim:
     - '&c/plot list &8» &7All plots (GUI)'
     - '&c/plot template &8» &7Save the reset template of the plot'
     - '&c/plot bypass &8» &7Toggle protection bypass'
+    - '&c/plot renumber confirm &8» &7Close gaps in plot numbers'
     - '&c/plot reload &8» &7Reload config.yml and language files'
 menu:
   acamazsin: 'You are not allowed to open this menu.'

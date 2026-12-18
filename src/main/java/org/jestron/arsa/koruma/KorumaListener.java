@@ -1,6 +1,7 @@
 package org.jestron.arsa.koruma;
 
 import org.bukkit.Location;
+import org.jestron.arsa.entegrasyon.WorldEditKopru;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.DoubleChest;
@@ -76,9 +77,13 @@ public final class KorumaListener implements Listener {
     private final Yetki yetki;
     private PlayerInteractEvent sonReddedilen;
 
-    public KorumaListener(ArsaManager arsalar, Yetki yetki) {
+    /** WorldEdit/FAWE yoksa null. */
+    private final WorldEditKopru worldEdit;
+
+    public KorumaListener(ArsaManager arsalar, Yetki yetki, WorldEditKopru worldEdit) {
         this.arsalar = arsalar;
         this.yetki = yetki;
+        this.worldEdit = worldEdit;
     }
 
     private boolean izinli(Player p, Arsa a, Izin izin) {
@@ -229,6 +234,8 @@ public final class KorumaListener implements Listener {
         }
 
         ItemStack el = e.getItem();
+        // WorldEdit/FAWE seçim çubuğu: pos2 seçimi arsa içinde de çalışsın (blok yetkileri yukarıda zaten kontrol edildi)
+        if (el != null && worldEdit != null && worldEdit.wandMi(p, el)) return;
         if (el != null && EtkilesimHaritasi.blokDegistirenEsya(el.getType())) {
             Arsa komsu = arsalar.bul(b.getRelative(e.getBlockFace()));
             if (!izinli(p, arsa, Izin.ESYA_KULLAN) || !izinli(p, komsu, Izin.ESYA_KULLAN)) {

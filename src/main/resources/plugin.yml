@@ -10,10 +10,10 @@ softdepend: [Vault, WorldEdit, FastAsyncWorldEdit]
 commands:
   arsa:
     description: Arsa ana komutu (Turkce). Tum islemler bu komut uzerinden yapilir.
-    usage: /arsa <kirala|terket|sure|bilgi|sahip|gui|yetkiver|yetkial|ziyaretci|izinler|yardim>
+    usage: /arsa <kirala|terket|sure|bilgi|sahip|gui|yetkiver|yetkial|ziyaretci|izinler|yardim|sirala>
   plot:
     description: Arsa main command (English). All actions run through this command.
-    usage: /plot <rent|leave|time|info|owner|gui|trust|untrust|visitor|perms|help>
+    usage: /plot <rent|leave|time|info|owner|gui|trust|untrust|visitor|perms|help|renumber>
 
 permissions:
   arsa.oyuncu:
@@ -46,6 +46,7 @@ permissions:
       arsa.admin.liste: true
       arsa.admin.bypass: true
       arsa.admin.sablon: true
+      arsa.admin.sirala: true
       arsa.admin.yenile: true
       arsa.admin.yonet: true
   arsa.admin.*:
@@ -67,6 +68,9 @@ permissions:
     default: op
   arsa.admin.sablon:
     description: /arsa sablon
+    default: op
+  arsa.admin.sirala:
+    description: /arsa sirala (arsa numaralarindaki bosluklari kapatir)
     default: op
   arsa.admin.yenile:
     description: /arsa yenile

@@ -13,7 +13,7 @@ import java.util.UUID;
  */
 public final class Arsa {
 
-    private final int id;
+    private int id;
     private final String dunya;
     private final int minX, minY, minZ, maxX, maxY, maxZ;
 
@@ -131,6 +131,9 @@ public final class Arsa {
     // ── Getter ──────────────────────────────────────────────────────────────
 
     public int id() { return id; }
+
+    /** Sadece ArsaManager yeniden numaralandırırken çağırır. */
+    public void idAyarla(int yeniId) { this.id = yeniId; }
     public String dunya() { return dunya; }
     public int minX() { return minX; }
     public int minY() { return minY; }

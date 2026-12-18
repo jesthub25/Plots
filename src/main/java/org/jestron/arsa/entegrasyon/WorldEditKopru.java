@@ -5,6 +5,8 @@ import com.sk89q.worldedit.IncompleteRegionException;
 import com.sk89q.worldedit.LocalSession;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import com.sk89q.worldedit.command.tool.SelectionWand;
+import com.sk89q.worldedit.command.tool.Tool;
 import com.sk89q.worldedit.extent.clipboard.BlockArrayClipboard;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
@@ -22,6 +24,7 @@ import com.sk89q.worldedit.world.World;
 import com.sk89q.worldedit.world.block.BlockTypes;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jestron.arsa.model.Arsa;
 
 import java.io.File;
@@ -41,6 +44,39 @@ public final class WorldEditKopru {
 
     public WorldEditKopru(Logger log) {
         this.log = log;
+    }
+
+    /**
+     * Oyuncunun elindeki eşya WorldEdit / FAWE seçim çubuğu (wand) mu?
+     * Hem config'deki wand eşyasına (varsayılan tahta balta) hem de oyuncunun //wand ile
+     * bağladığı araca bakar. Sadece seçim yapma yetkisi olanlar için true döner; böylece
+     * yetkisiz biri tahta baltayla arsada kütük soyamaz.
+     */
+    public boolean wandMi(Player p, ItemStack esya) {
+        if (esya == null || esya.getType().isAir()) return false;
+        if (!p.hasPermission("worldedit.selection.pos")) return false;
+        String ad = esya.getType().getKey().toString();
+        try {
+            String wand = WorldEdit.getInstance().getConfiguration().wandItem;
+            if (wand != null && sade(wand).equals(sade(ad))) return true;
+        } catch (Throwable ignored) {
+            if (sade(ad).equals("wooden_axe")) return true;
+        }
+        try {
+            LocalSession s = WorldEdit.getInstance().getSessionManager().getIfPresent(BukkitAdapter.adapt(p));
+            if (s != null) {
+                Tool arac = s.getTool(BukkitAdapter.asItemType(esya.getType()));
+                if (arac instanceof SelectionWand) return true;
+            }
+        } catch (Throwable ignored) {
+            // Farklı WorldEdit/FAWE sürümü: config kontrolü yeterli
+        }
+        return false;
+    }
+
+    private static String sade(String id) {
+        String s = id.toLowerCase(java.util.Locale.ROOT).trim();
+        return s.startsWith("minecraft:") ? s.substring(10) : s;
     }
 
     /** @return {minX, minY, minZ, maxX, maxY, maxZ} veya seçim yoksa null */

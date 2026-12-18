@@ -23,7 +23,6 @@ public final class ArsaManager {
 
     private final TreeMap<Integer, Arsa> idIle = new TreeMap<>();
     private final Map<String, DunyaIndeksi> indeks = new HashMap<>();
-    private int sonrakiId = 1;
 
     // ── Arama ───────────────────────────────────────────────────────────────
 
@@ -101,7 +100,7 @@ public final class ArsaManager {
     // ── Değişiklik ──────────────────────────────────────────────────────────
 
     public Arsa olustur(String dunya, int x1, int y1, int z1, int x2, int y2, int z2) {
-        Arsa a = new Arsa(sonrakiId++, dunya, x1, y1, z1, x2, y2, z2);
+        Arsa a = new Arsa(bosId(), dunya, x1, y1, z1, x2, y2, z2);
         idIle.put(a.id(), a);
         indeksiYenile();
         return a;
@@ -114,20 +113,58 @@ public final class ArsaManager {
         return true;
     }
 
-    /** Depodan yükleme: mevcut kayıtları değiştirir. */
-    public void yukle(Collection<Arsa> arsalar, int sonrakiId) {
-        idIle.clear();
-        int enBuyuk = 0;
-        for (Arsa a : arsalar) {
-            idIle.put(a.id(), a);
-            enBuyuk = Math.max(enBuyuk, a.id());
+    /**
+     * Kullanılmayan en küçük numara. Silinen arsaların numaraları tekrar kullanılır:
+     * 1, 2, 4 varsa yeni arsa #3 olur; boşluk yoksa en büyük numaranın bir fazlası.
+     */
+    public int bosId() {
+        int aday = 1;
+        for (int id : idIle.keySet()) {   // TreeMap: artan sırada
+            if (id == aday) aday++;
+            else if (id > aday) break;
         }
-        this.sonrakiId = Math.max(sonrakiId, enBuyuk + 1);
-        indeksiYenile();
+        return aday;
     }
 
-    public int sonrakiId() {
-        return sonrakiId;
+    /** Numaralarda boşluk var mı (ör. 1, 2, 5)? */
+    public boolean boslukVar() {
+        return !idIle.isEmpty() && idIle.lastKey() != idIle.size();
+    }
+
+    /**
+     * Tüm arsaları mevcut sırayı koruyarak 1'den başlayıp boşluksuz yeniden numaralandırır.
+     * @return eski numara → yeni numara (sadece değişenler), artan eski numara sırasıyla
+     */
+    public Map<Integer, Integer> yenidenNumarala() {
+        Map<Integer, Integer> degisen = new java.util.LinkedHashMap<>();
+        List<Arsa> sirali = new ArrayList<>(idIle.values());
+        idIle.clear();
+        int yeni = 1;
+        for (Arsa a : sirali) {
+            if (a.id() != yeni) {
+                degisen.put(a.id(), yeni);
+                a.idAyarla(yeni);
+            }
+            idIle.put(yeni, a);
+            yeni++;
+        }
+        indeksiYenile();
+        return degisen;
+    }
+
+    /** Depodan yükleme: mevcut kayıtları değiştirir. Aynı numara iki kez varsa ikincisine boş numara verilir. */
+    public void yukle(Collection<Arsa> arsalar) {
+        idIle.clear();
+        List<Arsa> cakisan = new ArrayList<>();
+        for (Arsa a : arsalar) {
+            if (a.id() <= 0 || idIle.containsKey(a.id())) cakisan.add(a);
+            else idIle.put(a.id(), a);
+        }
+        for (Arsa a : cakisan) {
+            a.idAyarla(bosId());
+            idIle.put(a.id(), a);
+        }
+        indeksiYenile();
     }
 
     // ── İndeks ──────────────────────────────────────────────────────────────

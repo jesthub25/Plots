@@ -215,6 +215,7 @@ komut:
     onayla: '&7  Onaylamak için: &f/{0} sil onayla'
     basari: '&f#{0} &anumaralı arsa silindi.'
     bildirim: '&f#{0} &cnumaralı arsan bir yetkili tarafından silindi.'
+    numara-bos: 'Bir sonraki oluşturulan arsa &f#{0} &7numarasını alacak.'
   liste:
     bos: 'Kayıtlı arsa yok.'
     gecersiz-sayfa: 'Geçersiz sayfa numarası.'
@@ -229,6 +230,13 @@ komut:
     arsada-degil: 'Şablonu kaydedilecek arsanın içinde durmalısın.'
     basari: '&f#{0} &aarsasının şu anki hali sıfırlama şablonu olarak kaydedildi.'
     hata: 'Şablon kaydedilemedi, konsolu kontrol et.'
+  sirala:
+    zaten: 'Arsa numaralarında boşluk yok (&f1 - {0}&7). Sıralamaya gerek yok.'
+    uyari: '&e⚠ &f{0} &earsa 1''den başlayıp boşluksuz yeniden numaralandırılacak. Sıra korunur, şablonlar taşınır.'
+    onayla: '&7  Onaylamak için: &f/{0} sirala onayla'
+    basari: '&f{0} &aarsanın numarası değişti. Toplam &f{1} &aarsa artık boşluksuz sıralı.'
+    satir: '&7  #{0} &8→ &f#{1}'
+    fazlasi: '&8  ...ve {0} arsa daha'
   yenile:
     basari: 'config.yml ve dil dosyaları yeniden yüklendi.'
 yardim:
@@ -251,6 +259,7 @@ yardim:
     - '&c/arsa liste &8» &7Tüm arsalar (GUI)'
     - '&c/arsa sablon &8» &7Arsanın sıfırlama şablonunu kaydet'
     - '&c/arsa bypass &8» &7Koruma atlatmayı aç/kapat'
+    - '&c/arsa sirala onayla &8» &7Arsa numaralarındaki boşlukları kapat'
     - '&c/arsa yenile &8» &7config.yml ve dil dosyalarını yeniden yükle'
 menu:
   acamazsin: 'Bu menüyü açma yetkin yok.'

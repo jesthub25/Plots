@@ -14,6 +14,7 @@ import org.jestron.arsa.dil.L;
 import org.jestron.arsa.entegrasyon.WorldEditKopru;
 import org.jestron.arsa.gui.AnaMenu;
 import org.jestron.arsa.gui.ArsaListeMenu;
+import org.jestron.arsa.gui.MenuListener;
 import org.jestron.arsa.gui.ZiyaretciMenu;
 import org.jestron.arsa.kira.KiraServisi;
 import org.jestron.arsa.model.Arsa;
@@ -57,6 +58,7 @@ public final class ArsaKomut implements TabExecutor {
         LISTE("liste", "list", true),
         BYPASS("bypass", "bypass", true),
         SABLON("sablon", "template", true, "şablon"),
+        SIRALA("sirala", "renumber", true, "numarala", "yenidennumarala"),
         YENILE("yenile", "reload", true);
 
         final String tr;
@@ -86,6 +88,7 @@ public final class ArsaKomut implements TabExecutor {
                 case SIL: return "arsa.admin.sil";
                 case LISTE: return ArsaListeMenu.YETKI;
                 case SABLON: return "arsa.admin.sablon";
+                case SIRALA: return "arsa.admin.sirala";
                 case YENILE: return "arsa.admin.yenile";
                 default: return null;
             }
@@ -127,6 +130,7 @@ public final class ArsaKomut implements TabExecutor {
 
         if (alt == Alt.LISTE && !(s instanceof Player)) { listeSohbet(s, a); return true; }
         if (alt == Alt.YENILE) { yenile(s); return true; }
+        if (alt == Alt.SIRALA) { sirala(s, a, dil); return true; }
         if (alt == Alt.YARDIM) { yardim(s, dil); return true; }
 
         if (!(s instanceof Player p)) {
@@ -434,6 +438,7 @@ public final class ArsaKomut implements TabExecutor {
         }
         Arsa arsa = plugin.arsalar().olustur(dunya, k[0], k[1], k[2], k[3], k[4], k[5]);
         plugin.depo().kaydetPlanla();
+        plugin.kira().sablonuSil(arsa); // tekrar kullanılan numaranın eski şablonu kalmasın
         boolean sablon = plugin.worldEdit() != null
                 && plugin.worldEdit().sablonKaydet(arsa, plugin.kira().sablonDosyasi(arsa));
         Mesaj.basari(p, sablon ? "komut.olustur.basari-sablon" : "komut.olustur.basari",
@@ -460,6 +465,7 @@ public final class ArsaKomut implements TabExecutor {
         }
         plugin.depo().kaydetPlanla();
         Mesaj.basari(p, "komut.sil.basari", arsa.id());
+        Mesaj.bilgi(p, "komut.sil.numara-bos", plugin.arsalar().bosId());
         if (eskiSahip != null) {
             Player sahip = Bukkit.getPlayer(eskiSahip);
             if (sahip != null && !sahip.equals(p)) Mesaj.hata(sahip, "komut.sil.bildirim", arsa.id());
@@ -499,6 +505,35 @@ public final class ArsaKomut implements TabExecutor {
             Mesaj.satir(s, "komut.liste.satir", x.id(), durum, x.dunya(), x.konumYazisi(), x.uyeler().size());
         }
         if (sayfa < toplam) Mesaj.satir(s, "komut.liste.sonraki", dil.komut(), Alt.LISTE.ad(dil), sayfa + 1);
+    }
+
+    /**
+     * Arsa numaralarındaki boşlukları kapatır: mevcut sıra korunarak 1, 2, 3... olarak yeniden numaralanır.
+     * Şablon dosyaları da yeni numaralara taşınır. Açık menüler kapatılır.
+     */
+    private void sirala(CommandSender s, String[] a, Dil dil) {
+        if (!plugin.arsalar().boslukVar()) {
+            Mesaj.bilgi(s, "komut.sirala.zaten", plugin.arsalar().tumu().size());
+            return;
+        }
+        if (a.length < 2 || !onayMi(a[1])) {
+            Mesaj.gonder(s, "komut.sirala.uyari", plugin.arsalar().tumu().size());
+            Mesaj.satir(s, "komut.sirala.onayla", dil.komut());
+            return;
+        }
+        MenuListener.tumunuKapat();
+        Map<Integer, Integer> degisen = plugin.arsalar().yenidenNumarala();
+        plugin.kira().sablonlariTasi(degisen);
+        plugin.depo().kaydetPlanla();
+        Mesaj.basari(s, "komut.sirala.basari", degisen.size(), plugin.arsalar().tumu().size());
+        int gosterilen = 0;
+        for (Map.Entry<Integer, Integer> e : degisen.entrySet()) {
+            if (gosterilen++ == 15) {
+                Mesaj.satir(s, "komut.sirala.fazlasi", degisen.size() - 15);
+                break;
+            }
+            Mesaj.satir(s, "komut.sirala.satir", e.getKey(), e.getValue());
+        }
     }
 
     private void bypass(Player p) {
@@ -566,6 +601,7 @@ public final class ArsaKomut implements TabExecutor {
                 break;
             case TERKET:
             case SIL:
+            case SIRALA:
                 if (a.length == 2) return eslesen(a[1], Collections.singletonList(dil == Dil.EN ? "confirm" : "onayla"));
                 break;
             case YETKIVER:

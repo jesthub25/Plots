@@ -19,6 +19,10 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.io.IOException;
 import java.util.UUID;
 
 /**
@@ -195,7 +199,56 @@ public final class KiraServisi implements Listener {
     }
 
     public File sablonDosyasi(Arsa arsa) {
-        return new File(new File(plugin.getDataFolder(), "sablonlar"), arsa.id() + ".schem");
+        return sablonDosyasi(arsa.id());
+    }
+
+    private File sablonDosyasi(int id) {
+        return new File(new File(plugin.getDataFolder(), "sablonlar"), id + ".schem");
+    }
+
+    /** Arsanın şablonunu siler (numara tekrar kullanılınca eski şablon yeni arsaya geçmesin diye). */
+    public void sablonuSil(Arsa arsa) {
+        File f = sablonDosyasi(arsa);
+        if (f.exists() && !f.delete()) {
+            plugin.getLogger().warning("Sablon dosyasi silinemedi: " + f.getName());
+        }
+    }
+
+    /**
+     * Yeniden numaralandırmadan sonra şablon dosyalarını yeni numaralara taşır.
+     * İki aşamalı: önce hepsi geçici adlara, sonra yeni adlara; böylece birbirinin yerine
+     * geçen numaralar (5→3, 3→2 gibi) hiçbir dosyayı ezmez. Kaynağı olmayan hedeflerdeki
+     * eski (sahipsiz) şablonlar silinir.
+     */
+    public void sablonlariTasi(Map<Integer, Integer> eskidenYeniye) {
+        if (eskidenYeniye.isEmpty()) return;
+        File klasor = new File(plugin.getDataFolder(), "sablonlar");
+        if (!klasor.isDirectory()) return;
+        Map<Integer, File> gecici = new java.util.HashMap<>();
+        for (Map.Entry<Integer, Integer> e : eskidenYeniye.entrySet()) {
+            File kaynak = sablonDosyasi(e.getKey());
+            if (!kaynak.exists()) continue;
+            File tmp = new File(klasor, "tasiniyor-" + e.getValue() + ".schem.tmp");
+            try {
+                Files.move(kaynak.toPath(), tmp.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                gecici.put(e.getValue(), tmp);
+            } catch (IOException ex) {
+                plugin.getLogger().warning("Sablon tasinamadi: " + kaynak.getName() + " (" + ex.getMessage() + ")");
+            }
+        }
+        for (int yeni : eskidenYeniye.values()) {
+            File hedef = sablonDosyasi(yeni);
+            File tmp = gecici.get(yeni);
+            try {
+                if (tmp != null) {
+                    Files.move(tmp.toPath(), hedef.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                } else {
+                    Files.deleteIfExists(hedef.toPath());
+                }
+            } catch (IOException ex) {
+                plugin.getLogger().warning("Sablon yeni ada tasinamadi: #" + yeni + " (" + ex.getMessage() + ")");
+            }
+        }
     }
 
     // ── Zamanlayıcı ─────────────────────────────────────────────────────────
